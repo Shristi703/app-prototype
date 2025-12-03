@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>b2w.tv – Video Recommender Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #050816;
+        color: #f9fafb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+      }
+
+      .app-container {
+        max-width: 960px;
+        width: 100%;
+        background: rgba(15, 23, 42, 0.96);
+        border-radius: 18px;
+        padding: 24px 28px 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .app-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .brand-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .brand-sub {
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+
+      .pill {
+        font-size: 0.7rem;
+        border-radius: 999px;
+        padding: 4px 12px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.5);
+        color: #bfdbfe;
+      }
+
+      .section-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .section-subtitle {
+        font-size: 0.85rem;
+        color: #9ca3af;
+        margin-bottom: 10px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 90px;
+        resize: vertical;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.95);
+        color: #e5e7eb;
+        font-size: 0.9rem;
+        outline: none;
+      }
+
+      textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.6);
+      }
+
+      .filters-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        margin: 12px 0 4px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+        color: #e5e7eb;
+      }
+
+      select {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.95);
+        color: #e5e7eb;
+        font-size: 0.85rem;
+        outline: none;
+      }
+
+      select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+      }
+
+      .actions-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        gap: 12px;
+      }
+
+      .hint-text {
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.08s ease, box-shadow 0.08s ease,
+          background 0.12s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        color: #f9fafb;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 30px rgba(37, 99, 235, 0.7);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: #e5e7eb;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(148, 163, 184, 0.15);
+      }
+
+      .results {
+        margin-top: 18px;
+        border-top: 1px solid rgba(31, 41, 55, 0.9);
+        padding-top: 14px;
+      }
+
+      .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .results-count {
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        border-radius: 14px;
+        padding: 12px 12px 12px;
+        background: radial-gradient(
+            circle at top left,
+            rgba(59, 130, 246, 0.2),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+      }
+
+      .card-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 8px;
+      }
+
+      .tag {
+        font-size: 0.7rem;
+        border-radius: 999px;
+        padding: 3px 8px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: #d1d5db;
+      }
+
+      .duration {
+        font-size: 0.75rem;
+        color: #93c5fd;
+      }
+
+      .card-desc {
+        font-size: 0.8rem;
+        color: #d1d5db;
+        margin-bottom: 6px;
+      }
+
+      .reason {
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+
+      .empty-state {
+        font-size: 0.8rem;
+        color: #6b7280;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px dashed rgba(75, 85, 99, 0.8);
+      }
+
+      .chip {
+        font-size: 0.73rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        color: #9ca3af;
+      }
+
+      @media (max-width: 640px) {
+        .app-container {
+          padding: 18px 16px 20px;
+        }
+
+        .app-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <div>
+          <div class="brand-title">b2w.tv Video Recommender</div>
+          <div class="brand-sub">
+            A focused video search prototype built around b2w.tv services
+          </div>
+        </div>
+        <div class="pill">Prototype – For internal demo only</div>
+      </header>
+
+      <main>
+        <section>
+          <div class="section-title">Describe the video you need</div>
+          <div class="section-subtitle">
+            For example: “30-sec launch ad for our new fintech app, targeted at
+            young professionals in India.”
+          </div>
+          <textarea
+            id="requirements"
+            placeholder="Type your requirement here..."
+          ></textarea>
+
+          <div class="filters-row">
+            <div>
+              <label for="goal">Primary goal</label>
+              <select id="goal">
+                <option value="">Auto-detect from text</option>
+                <option value="brand">Brand awareness</option>
+                <option value="performance">Performance / lead generation</option>
+                <option value="explainer">Explain a product / service</option>
+                <option value="trust">Build trust / credibility</option>
+                <option value="internal">Internal communication / training</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="format">Preferred video format</label>
+              <select id="format">
+                <option value="">Let the app decide</option>
+                <option value="brandFilm">Brand / Corporate film</option>
+                <option value="adFilm">Ad film / commercial</option>
+                <option value="social">Social media short (Reel / Story)</option>
+                <option value="explainer">Animated / live action explainer</option>
+                <option value="testimonial">Testimonial / case study</option>
+                <option value="event">Event / launch / recap</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <div class="hint-text">
+              The engine maps your brief to the closest
+              <span class="chip">b2w.tv</span> service combinations.
+            </div>
+            <div>
+              <button class="btn-secondary" id="clearBtn">Clear</button>
+              <button class="btn-primary" id="generateBtn">
+                ⚡ Get Recommendations
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="results">
+          <div class="results-header">
+            <div class="section-title">Recommended video directions</div>
+            <div class="results-count" id="resultsCount">
+              No recommendations yet – describe your requirement above.
+            </div>
+          </div>
+
+          <div id="resultsContainer">
+            <div class="empty-state">
+              Once you describe your requirement, we’ll suggest 3–5 video
+              formats that best fit your brief based on b2w.tv’s services.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const requirementsInput = document.getElementById("requirements");
+      const goalSelect = document.getElementById("goal");
+      const formatSelect = document.getElementById("format");
+      const generateBtn = document.getElementById("generateBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const resultsContainer = document.getElementById("resultsContainer");
+      const resultsCount = document.getElementById("resultsCount");
+
+      function analyzeIntent(text) {
+        const lower = text.toLowerCase();
+
+        const intent = {
+          goal: null,
+          audience: null,
+          duration: null,
+          platformHints: [],
+        };
+
+        // Duration
+        if (lower.includes("30 sec") || lower.includes("30-sec") || lower.includes("30 second")) {
+          intent.duration = "≈ 0:30 sec";
+        } else if (lower.includes("60") || lower.includes("1 min")) {
+          intent.duration = "≈ 0:45–1:00 min";
+        } else if (lower.includes("2 min") || lower.includes("3 min")) {
+          intent.duration = "≈ 2–3 min";
+        }
+
+        // Goal keywords
+        if (
+          lower.includes("launch") ||
+          lower.includes("awareness") ||
+          lower.includes("brand")
+        ) {
+          intent.goal = "brand";
+        } else if (
+          lower.includes("lead") ||
+          lower.includes("signup") ||
+          lower.includes("conversion") ||
+          lower.includes("performance")
+        ) {
+          intent.goal = "performance";
+        } else if (
+          lower.includes("how it works") ||
+          lower.includes("explain") ||
+          lower.includes("demo") ||
+          lower.includes("tutorial")
+        ) {
+          intent.goal = "explainer";
+        } else if (
+          lower.includes("trust") ||
+          lower.includes("testimonial") ||
+          lower.includes("case study")
+        ) {
+          intent.goal = "trust";
+        } else if (
+          lower.includes("training") ||
+          lower.includes("internal") ||
+          lower.includes("onboarding")
+        ) {
+          intent.goal = "internal";
+        }
+
+        // Audience hints
+        if (lower.includes("founder") || lower.includes("cxO") || lower.includes("investor")) {
+          intent.audience = "Leadership / investors";
+        } else if (lower.includes("employee") || lower.includes("team")) {
+          intent.audience = "Internal teams / employees";
+        } else if (
+          lower.includes("consumer") ||
+          lower.includes("b2c") ||
+          lower.includes("mass")
+        ) {
+          intent.audience = "Mass consumer audience";
+        } else if (lower.includes("b2b") || lower.includes("enterprise")) {
+          intent.audience = "B2B / enterprise buyers";
+        }
+
+        // Platform hints
+        if (lower.includes("instagram") || lower.includes("reel")) {
+          intent.platformHints.push("Instagram / Reels");
+        }
+        if (lower.includes("linkedin")) {
+          intent.platformHints.push("LinkedIn");
+        }
+        if (lower.includes("youtube")) {
+          intent.platformHints.push("YouTube");
+        }
+        if (lower.includes("website") || lower.includes("landing page")) {
+          intent.platformHints.push("Website / landing page");
+        }
+
+        return intent;
+      }
+
+      function getBaseRecommendations(intent, overrides) {
+        const recs = [];
+
+        const finalGoal = overrides.goal || intent.goal || "brand";
+        const finalFormat = overrides.format || null;
+
+        const pushRec = (obj) => recs.push(obj);
+
+        // Helper – platform string
+        const platformFromIntent =
+          intent.platformHints.length > 0
+            ? intent.platformHints.join(" · ")
+            : "YouTube · LinkedIn · Website";
+
+        const shortPlatform =
+          intent.platformHints.length > 0
+            ? intent.platformHints.join(" · ")
+            : "Instagram · YouTube · LinkedIn";
+
+        // 1. Based on goal
+        if (finalGoal === "brand") {
+          pushRec({
+            title: "Hero Brand Film",
+            category: "Brand / Corporate film",
+            duration: intent.duration || "1.5–2.0 min",
+            platforms: platformFromIntent,
+            description:
+              "A high-production-value brand film that introduces who you are, what you solve, and why it matters – designed to anchor your brand narrative.",
+            reason:
+              "Your brief suggests a brand-building / launch requirement. A hero film aligns closely with b2w.tv’s core brand storytelling services.",
+          });
+        } else if (finalGoal === "performance") {
+          pushRec({
+            title: "High-Impact Performance Ad",
+            category: "Performance / digital ad",
+            duration: intent.duration || "0:20–0:30 sec",
+            platforms: shortPlatform,
+            description:
+              "A tight, conversion-focused ad with a strong hook, clear benefit, and single CTA, optimized for scroll-stopping and A/B testing.",
+            reason:
+              "You’re targeting measurable outcomes (signups / leads). Performance ads map directly to b2w.tv’s digital-first creative services.",
+          });
+        } else if (finalGoal === "explainer") {
+          pushRec({
+            title: "Product Explainer Video",
+            category: "Explainer / demo",
+            duration: intent.duration || "1–2 min",
+            platforms: platformFromIntent,
+            description:
+              "A structured walkthrough of the problem, your solution, how it works, and key proof points, using a mix of live-action and motion graphics.",
+            reason:
+              "Your requirement emphasises clarity and understanding. Explainers leverage b2w.tv’s strength in simplifying complex offerings.",
+          });
+        } else if (finalGoal === "trust") {
+          pushRec({
+            title: "Customer Testimonial Series",
+            category: "Testimonial / case study",
+            duration: intent.duration || "3 × 0:45–1:00 min edits",
+            platforms: shortPlatform,
+            description:
+              "Short, authentic testimonial videos from real customers, each focused on one key benefit or outcome.",
+            reason:
+              "You want to build trust / social proof. Testimonial formats are a natural fit with b2w.tv’s case study storytelling.",
+          });
+        } else if (finalGoal === "internal") {
+          pushRec({
+            title: "Internal Training / Onboarding Film",
+            category: "Internal / training",
+            duration: intent.duration || "3–5 min",
+            platforms: "Internal LMS · Email · Town hall",
+            description:
+              "An internal-facing video that aligns teams on processes, values, or product updates using clear visuals and simplified language.",
+            reason:
+              "Your brief leans towards internal communication. This direction uses b2w.tv’s ability to translate strategy into simple visual stories.",
+          });
+        }
+
+        // 2. Based on format preference
+        if (finalFormat === "social") {
+          pushRec({
+            title: "Social-First Short Video Pack",
+            category: "Social media content",
+            duration: "5–8 edits · 0:10–0:20 sec each",
+            platforms: "Instagram · YouTube Shorts · Meta",
+            description:
+              "A pack of short, punchy edits built from the core shoot, optimised for vertical formats and platform-native behaviour.",
+            reason:
+              "You indicated a preference for social formats. b2w.tv typically extends core shoots into a bank of shorts for always-on content.",
+          });
+        } else if (finalFormat === "testimonial") {
+          pushRec({
+            title: "Flagship Customer Story",
+            category: "Testimonial / case study",
+            duration: "1.5–2.5 min",
+            platforms: platformFromIntent,
+            description:
+              "A narrative case study combining interview, b-roll, and lightweight motion graphics to showcase a hero customer story.",
+            reason:
+              "Testimonial as a format pairs well with trust / credibility-focused briefs and leverages b2w.tv’s interview-led storytelling.",
+          });
+        } else if (finalFormat === "event") {
+          pushRec({
+            title: "Event Highlight & Recap Film",
+            category: "Event / launch video",
+            duration: "1–2 min + shorter cuts",
+            platforms: "YouTube · LinkedIn · Event follow-ups",
+            description:
+              "A fast-paced highlight film capturing key moments, speaker soundbites, and crowd energy, with shorter cuts for follow-ups.",
+            reason:
+              "Event formats map directly to b2w.tv’s live-action and on-ground production capability.",
+          });
+        } else if (finalFormat === "adFilm") {
+          pushRec({
+            title: "Flagship Ad Film",
+            category: "Ad film / commercial",
+            duration: "0:20–0:40 sec",
+            platforms: shortPlatform,
+            description:
+              "A concept-driven commercial built around a single insight, crafted for impact and memorability.",
+            reason:
+              "Ad films align well when you’re aiming for top-of-funnel impact with strong creative craft, an area where b2w.tv specialises.",
+          });
+        } else if (finalFormat === "brandFilm") {
+          pushRec({
+            title: "Corporate Storytelling Film",
+            category: "Brand / corporate film",
+            duration: "2–3 min",
+            platforms: platformFromIntent,
+            description:
+              "A deeper narrative that weaves together leadership perspectives, culture, and customer impact into one flagship story.",
+            reason:
+              "For complex or multi-stakeholder brands, this format lets b2w.tv build a layered story that can be cut into multiple assets.",
+          });
+        } else if (finalFormat === "explainer") {
+          pushRec({
+            title: "Animated / Hybrid Explainer",
+            category: "Explainer video",
+            duration: "1–1.5 min",
+            platforms: platformFromIntent,
+            description:
+              "A visually rich explainer combining motion graphics, iconography, and simple narration to demystify your product / workflow.",
+            reason:
+              "Animation and hybrid explainers are perfect when the offering is abstract or data-heavy, and taps into b2w.tv’s design capabilities.",
+          });
+        }
+
+        // 3. Add social pack if not already included and goal ≠ purely internal
+        const hasSocial =
+          recs.find((r) => r.category === "Social media content") != null;
+        if (!hasSocial && finalGoal !== "internal") {
+          recs.push({
+            title: "Always-On Social Cutdowns",
+            category: "Social media content",
+            duration: "4–6 cutdowns · 0:10–0:15 sec each",
+            platforms: "Instagram · YouTube Shorts · LinkedIn",
+            description:
+              "Micro-edits derived from the main video(s) to sustain recall and give your campaign more mileage across platforms.",
+            reason:
+              "Most b2w.tv productions spin off into a library of snackable clips, increasing ROI from a single shoot.",
+          });
+        }
+
+        return recs;
+      }
+
+      function renderRecommendations(recs) {
+        if (!recs || recs.length === 0) {
+          resultsContainer.innerHTML =
+            '<div class="empty-state">No clear recommendations yet – try adding more detail about your audience, objective, and where the video will be used.</div>';
+          resultsCount.textContent = "0 recommendations";
+          return;
+        }
+
+        resultsCount.textContent = `${recs.length} recommendation${
+          recs.length > 1 ? "s" : ""
+        } based on your brief`;
+
+        const cardsHtml = recs
+          .map(
+            (r) => `
+          <article class="card">
+            <div class="card-title">${r.title}</div>
+            <div class="tags">
+              <span class="tag">${r.category}</span>
+              <span class="tag duration">Duration: ${r.duration}</span>
+              <span class="tag">Platforms: ${r.platforms}</span>
+            </div>
+            <div class="card-desc">${r.description}</div>
+            <div class="reason"><strong>Why this:</strong> ${r.reason}</div>
+          </article>
+        `
+          )
+          .join("");
+
+        resultsContainer.innerHTML = `<div class="cards">${cardsHtml}</div>`;
+      }
+
+      generateBtn.addEventListener("click", () => {
+        const text = requirementsInput.value.trim();
+        if (!text) {
+          alert("Please describe your video requirement first.");
+          return;
+        }
+
+        const intent = analyzeIntent(text);
+
+        const overrides = {
+          goal: goalSelect.value || null,
+          format: formatSelect.value || null,
+        };
+
+        const recs = getBaseRecommendations(intent, overrides);
+        renderRecommendations(recs);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        requirementsInput.value = "";
+        goalSelect.value = "";
+        formatSelect.value = "";
+        renderRecommendations([]);
+      });
+
+      // Initial state
+      renderRecommendations([]);
+    </script>
+  </body>
+</html>
